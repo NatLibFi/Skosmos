@@ -5,6 +5,9 @@
  */
 class Request
 {
+    /** Language codes written right-to-left */
+    private const RTL_LANGUAGES = ['ar', 'fa', 'he', 'ur'];
+
     private $lang;
     private $clang;
     private $page;
@@ -144,6 +147,16 @@ class Request
     public function getLang()
     {
         return $this->lang;
+    }
+
+    /**
+     * Returns the text direction of the UI language: 'rtl' for right-to-left
+     * languages, 'ltr' for all others.
+     * @return string 'rtl' or 'ltr'
+     */
+    public function getTextDirection()
+    {
+        return in_array($this->lang, self::RTL_LANGUAGES, true) ? 'rtl' : 'ltr';
     }
 
     /**

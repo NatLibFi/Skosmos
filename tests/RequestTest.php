@@ -125,6 +125,32 @@ class RequestTest extends PHPUnit\Framework\TestCase
     }
 
     /**
+     * @covers Request::getTextDirection
+     */
+    public function testGetTextDirectionForRtlLanguage()
+    {
+        $this->request->setLang('ar');
+        $this->assertEquals('rtl', $this->request->getTextDirection());
+    }
+
+    /**
+     * @covers Request::getTextDirection
+     */
+    public function testGetTextDirectionForLtrLanguage()
+    {
+        $this->request->setLang('en');
+        $this->assertEquals('ltr', $this->request->getTextDirection());
+    }
+
+    /**
+     * @covers Request::getTextDirection
+     */
+    public function testGetTextDirectionWithoutLanguage()
+    {
+        $this->assertEquals('ltr', $this->request->getTextDirection());
+    }
+
+    /**
      * @covers Request::setLang
      * @covers Request::getLang
      */
