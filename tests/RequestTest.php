@@ -139,6 +139,12 @@ class RequestTest extends PHPUnit\Framework\TestCase
           ['fi', 'ltr'],
           [null, 'ltr'],  # no language set
           ['a', 'ltr'],  # not a valid locale identifier
+          ['ar-EG', 'rtl'],  # region subtag, primary language is ar
+          ['fa_IR', 'rtl'],  # underscore separator, primary language is fa
+          ['ur-PK', 'rtl'],  # region subtag, primary language is ur
+          ['AR-eg', 'rtl'],  # case is ignored
+          ['en-GB', 'ltr'],
+          ['are', 'ltr'],  # must not match ar by prefix
         ];
     }
 

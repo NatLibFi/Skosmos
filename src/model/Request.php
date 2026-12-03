@@ -164,11 +164,13 @@ class Request
         if (empty($this->lang)) {
             return 'ltr';
         }
-        if (in_array($this->lang, self::RTL_LANGUAGES_MISSING_FROM_PUNIC, true)) {
+        // use the primary language subtag, so that e.g. ar-EG, fa_IR or ur-PK are handled like ar, fa or ur
+        $primary = strtolower(preg_split('/[-_]/', $this->lang)[0]);
+        if (in_array($primary, self::RTL_LANGUAGES_MISSING_FROM_PUNIC, true)) {
             return 'rtl';
         }
         try {
-            return Punic\Misc::getCharacterOrder($this->lang) === 'right-to-left' ? 'rtl' : 'ltr';
+            return Punic\Misc::getCharacterOrder($primary) === 'right-to-left' ? 'rtl' : 'ltr';
         } catch (Punic\Exception\InvalidLocale $e) {
             return 'ltr';
         }
