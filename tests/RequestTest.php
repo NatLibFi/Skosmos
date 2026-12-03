@@ -125,29 +125,33 @@ class RequestTest extends PHPUnit\Framework\TestCase
     }
 
     /**
-     * @covers Request::getTextDirection
+     * Data provider for testGetTextDirection test method.
+     * @return array
      */
-    public function testGetTextDirectionForRtlLanguage()
+    public static function textDirectionDataProvider()
     {
-        $this->request->setLang('ar');
-        $this->assertEquals('rtl', $this->request->getTextDirection());
+        return [
+          ['ar', 'rtl'],  # right-to-left according to Punic
+          ['he', 'rtl'],  # right-to-left according to Punic
+          ['fa', 'rtl'],  # no data in Punic, listed in Request
+          ['ur', 'rtl'],  # no data in Punic, listed in Request
+          ['en', 'ltr'],
+          ['fi', 'ltr'],
+          [null, 'ltr'],  # no language set
+          ['a', 'ltr'],  # not a valid locale identifier
+        ];
     }
 
     /**
      * @covers Request::getTextDirection
+     * @dataProvider textDirectionDataProvider
      */
-    public function testGetTextDirectionForLtrLanguage()
+    public function testGetTextDirection($lang, $expected)
     {
-        $this->request->setLang('en');
-        $this->assertEquals('ltr', $this->request->getTextDirection());
-    }
-
-    /**
-     * @covers Request::getTextDirection
-     */
-    public function testGetTextDirectionWithoutLanguage()
-    {
-        $this->assertEquals('ltr', $this->request->getTextDirection());
+        if ($lang !== null) {
+            $this->request->setLang($lang);
+        }
+        $this->assertEquals($expected, $this->request->getTextDirection());
     }
 
     /**

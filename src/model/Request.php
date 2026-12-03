@@ -5,8 +5,12 @@
  */
 class Request
 {
-    /** Language codes written right-to-left */
-    private const RTL_LANGUAGES = ['ar', 'fa', 'he', 'ur'];
+    /**
+     * Right-to-left language codes that have no character order data in the
+     * Punic library (checked with Punic 3.8.2), so Punic reports them as
+     * left-to-right.
+     */
+    private const RTL_LANGUAGES_MISSING_FROM_PUNIC = ['fa', 'ur'];
 
     private $lang;
     private $clang;
@@ -151,12 +155,23 @@ class Request
 
     /**
      * Returns the text direction of the UI language: 'rtl' for right-to-left
-     * languages, 'ltr' for all others.
+     * languages, 'ltr' for all others. The direction comes from the CLDR
+     * character order data of the Punic library.
      * @return string 'rtl' or 'ltr'
      */
     public function getTextDirection()
     {
-        return in_array($this->lang, self::RTL_LANGUAGES, true) ? 'rtl' : 'ltr';
+        if (empty($this->lang)) {
+            return 'ltr';
+        }
+        if (in_array($this->lang, self::RTL_LANGUAGES_MISSING_FROM_PUNIC, true)) {
+            return 'rtl';
+        }
+        try {
+            return Punic\Misc::getCharacterOrder($this->lang) === 'right-to-left' ? 'rtl' : 'ltr';
+        } catch (Punic\Exception\InvalidLocale $e) {
+            return 'ltr';
+        }
     }
 
     /**
