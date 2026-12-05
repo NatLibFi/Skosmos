@@ -41,6 +41,22 @@ describe('Concept page', () => {
     cy.get('link[rel="canonical"]').should('have.attr', 'href', expectedUrl);
     cy.get('head meta[property="og:url"]').should('have.attr', 'content', expectedUrl);
   })
+  it('Exposes the concept URI and alternate data representations to machines', () => {
+    cy.visit('/yso/en/page/p1265')
+
+    cy.get('#main-content link[rel="schema:mainEntity"]')
+      .should('have.attr', 'href', 'http://www.yso.fi/onto/yso/p1265')
+
+    const formats = ['application/rdf+xml', 'text/turtle', 'application/ld+json']
+    formats.forEach((format) => {
+      cy.get(`#download-links a[rel="alternate"][type="${format}"]`)
+        .should('have.length', 1)
+        .then(($link) => {
+          expect($link.attr('href')).to.include('rest/v1/yso/data?uri=')
+          expect($link.attr('href')).to.include('format=')
+        })
+    })
+  })
   it("shows alert for deprecated concepts", () => {
     cy.visit('/changes/en/page/d4')
     cy.get("#concept-deprecated-alert").should('exist')
