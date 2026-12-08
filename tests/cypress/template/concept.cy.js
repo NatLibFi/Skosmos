@@ -354,6 +354,34 @@ describe('Concept page', () => {
     // the tooltip should now be invisible again
     cy.get('.prop-skos_altLabel .tooltip-html-content').should('not.be.visible')
   })
+  it('does not show SKOS XL information for an altLabel with the same term in another language', () => {
+    // go to "Aarhus (city)" concept page in 'xl' test vocabulary; it has two
+    // altLabels with the same term "Aarhus" but different language tags, and
+    // only the English one has a SKOS XL label
+    cy.visit('/xl/en/page/c2')
+
+    // the English altLabel "Aarhus" has a SKOS XL label with a source, so
+    // exactly one info icon is shown in the entry terms
+    cy.get('.prop-skos_altLabel .tooltip-html').should('have.length', 1)
+
+    // focus on the button to trigger the tooltip
+    cy.get('.prop-skos_altLabel .tooltip-html button').focus()
+
+    // the tooltip should now be visible and contain the source of the English label
+    cy.get('.prop-skos_altLabel .tooltip-html-content').should('be.visible').and('contain', 'https://www.wikidata.org/wiki/Q1854')
+
+    // lose the focus on the button to hide the tooltip
+    cy.get('.prop-skos_altLabel .tooltip-html button').blur()
+
+    // the Swedish altLabel "Aarhus" (in the "In other languages" section) has
+    // no SKOS XL label of its own, so no info icon must be shown for it
+    cy.get('#concept-other-languages .row')
+      .should('have.length', 1)
+      .should('contain', 'Swedish')
+      .contains('span', 'Aarhus')
+      .parents('li')
+      .find('.tooltip-html').should('not.exist')
+  })
   it('contains scope notes, with HTML links', () => {
     cy.visit('/yso/fi/page/p39138') // go to "ukonvaajat" concept page (in Finnish)
 
