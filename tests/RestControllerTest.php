@@ -358,9 +358,10 @@ EOD;
         $this->controller->search($request);
 
         $out = json_decode(ob_get_clean());
-
         $this->assertCount(6, $out->results);
-        $this->assertEquals($out->results[5]->distinguisherLabels[0], "Authored term");
+
+        $resultsByUri = array_column($out->results, null, 'uri');
+        $this->assertEquals($resultsByUri['http://www.skosmos.skos/dup/d2']->distinguisherLabels[0], "Authored term");
     }
 
     /**
@@ -378,9 +379,10 @@ EOD;
         $this->controller->search($request);
 
         $out = json_decode(ob_get_clean());
-
         $this->assertCount(5, $out->results);
-        $this->assertEquals($out->results[4]->distinguisherLabels[0], "Broad label");
+
+        $resultsByUri = array_column($out->results, null, 'uri');
+        $this->assertEquals($resultsByUri['http://www.skosmos.skos/dup/d1']->distinguisherLabels[0], "Broad label");
     }
     /**
      * Data provider for testSearchWithZero test.
