@@ -1039,7 +1039,8 @@ EOF;
          * the structure is unpacked to get back the original string. Phew!
          */
         $hitvar = $unique ? '(MIN(?matchstr) AS ?hit)' : '(?matchstr AS ?hit)';
-        $hitgroup = $unique ? 'GROUP BY ?s ?label ?notation' : '';
+        $matchStrVar = $unique ? '' : '?matchstr' ;
+        $hitgroup = "GROUP BY ?s ?label ?notation $matchStrVar";
 
         $distinguisherVar = $distinguisher ? "(GROUP_CONCAT(DISTINCT STR(?distcoal);separator='|||') as ?distLabels)" : "";
 
