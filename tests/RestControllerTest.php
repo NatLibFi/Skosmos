@@ -309,6 +309,86 @@ EOD;
     }
 
     /**
+     * @covers RestController::search
+     */
+    public function testSearchWithoutUniqueParam()
+    {
+        ob_start();
+
+        $request = new Request($this->model);
+        $request->setQueryParam('format', 'application/json');
+        $request->setQueryParam('query', 'assyr*');
+        $request->setQueryParam('vocab', 'yso');
+        $request->setQueryParam('unique', 'false');
+        $this->controller->search($request);
+
+        $out = json_decode(ob_get_clean());
+        $this->assertCount(13, $out->results);
+    }
+
+    /**
+     * @covers RestController::search
+     */
+    public function testSearchWithUniqueParam()
+    {
+        ob_start();
+
+        $request = new Request($this->model);
+        $request->setQueryParam('format', 'application/json');
+        $request->setQueryParam('query', 'assyr*');
+        $request->setQueryParam('vocab', 'yso');
+        $request->setQueryParam('unique', 'true');
+        $this->controller->search($request);
+
+        $out = json_decode(ob_get_clean());
+        $this->assertCount(8, $out->results);
+    }
+
+    /**
+     * @covers RestController::search
+     */
+    public function testSearchWithDistinguisherLabelsWithoutUniqueParam()
+    {
+        ob_start();
+
+        $request = new Request($this->model);
+        $request->setQueryParam('format', 'application/json');
+        $request->setQueryParam('query', '*label');
+        $request->setQueryParam('vocab', 'dup');
+        $this->controller->search($request);
+
+        $out = json_decode(ob_get_clean());
+        $this->assertCount(6, $out->results);
+
+        $resultsByUri = array_column($out->results, null, 'uri');
+        $expectedLabel = "Authored term";
+        $actualLabel = $resultsByUri['http://www.skosmos.skos/dup/d2']->distinguisherLabels[0];
+        $this->assertEquals($expectedLabel, $actualLabel);
+    }
+
+    /**
+     * @covers RestController::search
+     */
+    public function testSearchWithDistinguisherLabelsWithUniqueParam()
+    {
+        ob_start();
+
+        $request = new Request($this->model);
+        $request->setQueryParam('format', 'application/json');
+        $request->setQueryParam('query', '*label');
+        $request->setQueryParam('vocab', 'dup');
+        $request->setQueryParam('unique', 'true');
+        $this->controller->search($request);
+
+        $out = json_decode(ob_get_clean());
+        $this->assertCount(5, $out->results);
+
+        $resultsByUri = array_column($out->results, null, 'uri');
+        $expectedLabel = "Broad label";
+        $actualLabel = $resultsByUri['http://www.skosmos.skos/dup/d1']->distinguisherLabels[0];
+        $this->assertEquals($expectedLabel, $actualLabel);
+    }
+    /**
      * Data provider for testSearchWithZero test.
      */
     public static function provideSearchWithZeroData(): array
