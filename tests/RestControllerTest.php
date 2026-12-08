@@ -311,7 +311,7 @@ EOD;
     /**
      * @covers RestController::search
      */
-    public function testSearchwithoutUniqueParam()
+    public function testSearchWithoutUniqueParam()
     {
         ob_start();
 
@@ -328,7 +328,7 @@ EOD;
     /**
      * @covers RestController::search
      */
-    public function testSearchwithUniqueParam()
+    public function testSearchWithUniqueParam()
     {
         ob_start();
 
