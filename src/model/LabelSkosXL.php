@@ -20,6 +20,11 @@ class LabelSkosXL extends DataObject
         return $label;
     }
 
+    public function getLang()
+    {
+        return $this->resource->getLiteral('skosxl:literalForm')->getLang();
+    }
+
     public function getProperties()
     {
         $ret = array();
