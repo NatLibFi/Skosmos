@@ -125,6 +125,42 @@ class RequestTest extends PHPUnit\Framework\TestCase
     }
 
     /**
+     * Data provider for testGetTextDirection test method.
+     * @return array
+     */
+    public static function textDirectionDataProvider()
+    {
+        return [
+          ['ar', 'rtl'],  # right-to-left according to Punic
+          ['he', 'rtl'],  # right-to-left according to Punic
+          ['fa', 'rtl'],  # no data in Punic, listed in Request
+          ['ur', 'rtl'],  # no data in Punic, listed in Request
+          ['en', 'ltr'],
+          ['fi', 'ltr'],
+          [null, 'ltr'],  # no language set
+          ['a', 'ltr'],  # not a valid locale identifier
+          ['ar-EG', 'rtl'],  # region subtag, primary language is ar
+          ['fa_IR', 'rtl'],  # underscore separator, primary language is fa
+          ['ur-PK', 'rtl'],  # region subtag, primary language is ur
+          ['AR-eg', 'rtl'],  # case is ignored
+          ['en-GB', 'ltr'],
+          ['are', 'ltr'],  # must not match ar by prefix
+        ];
+    }
+
+    /**
+     * @covers Request::getTextDirection
+     * @dataProvider textDirectionDataProvider
+     */
+    public function testGetTextDirection($lang, $expected)
+    {
+        if ($lang !== null) {
+            $this->request->setLang($lang);
+        }
+        $this->assertEquals($expected, $this->request->getTextDirection());
+    }
+
+    /**
      * @covers Request::setLang
      * @covers Request::getLang
      */
