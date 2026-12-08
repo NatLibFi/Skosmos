@@ -244,4 +244,33 @@ class ConceptPropertyValueLiteralTest extends PHPUnit\Framework\TestCase
         $this->assertArrayNotHasKey('skosxl:literalForm', $reified_vals);
         $this->assertArrayHasKey('skosxl:labelRelation', $reified_vals);
     }
+
+    /**
+     * @covers ConceptPropertyValueLiteral::getXlLabel
+     * @covers ConceptPropertyValueLiteral::hasXlProperties
+     * @covers LabelSkosXL::getLang
+     */
+    public function testGetXlLabelDoesNotMatchDifferentLanguage()
+    {
+        $voc = $this->model->getVocabulary('xl');
+        $conc = $voc->getConceptInfo('http://www.skosmos.skos/xl/c2', 'en');
+
+        // the English altLabel "Aarhus"@en has a skosxl:Label (xl:l3)
+        $props = $conc->getProperties();
+        $en_val = $props['skos:altLabel']->getValues()['Aarhus'];
+        $this->assertTrue($en_val->hasXlProperties());
+        $this->assertSame('en', $en_val->getXlLabel()->getLang());
+        $this->assertArrayHasKey('dc:source', $en_val->getXlLabel()->getProperties());
+
+        // the Swedish altLabel "Aarhus"@sv has the same literal form but a
+        // different language tag and no skosxl:Label of its own, so it must
+        // not be given the SKOS-XL information of the English label
+        $foreign = $conc->getForeignLabels();
+        $sv_vals = $foreign['Swedish']['altLabel'];
+        $this->assertCount(1, $sv_vals);
+        $sv_val = reset($sv_vals);
+        $this->assertSame('sv', $sv_val->getLang());
+        $this->assertNull($sv_val->getXlLabel());
+        $this->assertFalse($sv_val->hasXlProperties());
+    }
 }

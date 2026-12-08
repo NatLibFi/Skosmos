@@ -27,3 +27,17 @@ xl:d1
     rdf:value "Unit of thought"@en ;
     dct:modified "2018-04-13T10:29:03+00:00"^^xsd:dateTime ;
     dc:source <https://en.wikipedia.org/wiki/Concept> .
+
+# Concept with two altLabels that have the same literal form but different
+# language tags; only the English label has a corresponding skosxl:Label.
+# The Swedish label must not be given SKOS-XL information (regression test
+# for a bug where the label of the English altLabel was shown for the
+# Swedish altLabel as well).
+xl:c2 a skos:Concept ;
+    skos:prefLabel "Aarhus (city)"@en ;
+    skos:altLabel "Aarhus"@en , "Aarhus"@sv ;
+    skosxl:altLabel xl:l3 .
+
+xl:l3 a skosxl:Label ;
+    skosxl:literalForm "Aarhus"@en ;
+    dc:source <https://www.wikidata.org/wiki/Q1854> .
