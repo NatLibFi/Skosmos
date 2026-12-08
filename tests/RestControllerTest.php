@@ -309,6 +309,40 @@ EOD;
     }
 
     /**
+     * @covers RestController::search
+     */
+    public function testSearchwithoutUniqueParam()
+    {
+        ob_start();
+
+        $request = new Request($this->model);
+        $request->setQueryParam('format', 'application/json');
+        $request->setQueryParam('query', '*label');
+        $request->setQueryParam('vocab', 'dup');
+        $this->controller->search($request);
+
+        $out = json_decode(ob_get_clean());
+        $this->assertCount(6, $out->results);
+    }
+
+    /**
+     * @covers RestController::search
+     */
+    public function testSearchwithUniqueParam()
+    {
+        ob_start();
+
+        $request = new Request($this->model);
+        $request->setQueryParam('format', 'application/json');
+        $request->setQueryParam('query', '*label');
+        $request->setQueryParam('vocab', 'dup');
+        $request->setQueryParam('unique', 'true');
+        $this->controller->search($request);
+
+        $out = json_decode(ob_get_clean());
+        $this->assertCount(5, $out->results);
+    }
+    /**
      * Data provider for testSearchWithZero test.
      */
     public static function provideSearchWithZeroData(): array
