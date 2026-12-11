@@ -612,15 +612,32 @@ WHERE {
     UNION
     { BIND( isothes:ThesaurusArray as ?type ) }
     UNION
+    { ?type rdfs:subClassOf/rdfs:subClassOf* skos:Concept . }
+    UNION
+    { ?type rdfs:subClassOf/rdfs:subClassOf* skos:Collection . }
+    UNION
     { GRAPH ?g { ?type rdfs:subClassOf/rdfs:subClassOf* skos:Concept . } }
     UNION
     { GRAPH ?g { ?type rdfs:subClassOf/rdfs:subClassOf* skos:Collection . } }
   }
   OPTIONAL {
-    GRAPH ?gl { ?type rdfs:label ?label . FILTER(langMatches(lang(?label), '$lang')) }
+    {
+      ?type rdfs:label ?label .
+      FILTER(langMatches(lang(?label), '$lang'))
+    }
+    UNION
+    {
+      GRAPH ?gl { ?type rdfs:label ?label . FILTER(langMatches(lang(?label), '$lang')) }
+    }
   }
   OPTIONAL {
-    GRAPH ?gs { ?type rdfs:subClassOf ?superclass . }
+    {
+      ?type rdfs:subClassOf ?superclass .
+    }
+    UNION
+    {
+      GRAPH ?gs { ?type rdfs:subClassOf ?superclass . }
+    }
   }
 }
 EOQ;
