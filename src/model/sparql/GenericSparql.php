@@ -591,35 +591,37 @@ EOQ;
      */
     private function generateQueryTypesQuery($lang)
     {
-        $fcl = $this->generateFromClause();
+        $gcl = $this->graphClause;
         $query = <<<EOQ
-SELECT DISTINCT ?type ?label ?superclass $fcl
+SELECT DISTINCT ?type ?label ?superclass
 WHERE {
-  {
-    SELECT DISTINCT ?type WHERE {
-      ?s a ?type .
-      ?s skos:prefLabel ?prefLabel .
+  $gcl {
+    {
+      SELECT DISTINCT ?type WHERE {
+        ?s a ?type .
+        ?s skos:prefLabel ?prefLabel .
+      }
     }
-  }
-  {
-    { BIND( skos:Concept as ?type ) }
-    UNION
-    { BIND( skos:Collection as ?type ) }
-    UNION
-    { BIND( isothes:ConceptGroup as ?type ) }
-    UNION
-    { BIND( isothes:ThesaurusArray as ?type ) }
-    UNION
-    { ?type rdfs:subClassOf/rdfs:subClassOf* skos:Concept . }
-    UNION
-    { ?type rdfs:subClassOf/rdfs:subClassOf* skos:Collection . }
-  }
-  OPTIONAL {
-    ?type rdfs:label ?label .
-    FILTER(langMatches(lang(?label), '$lang'))
-  }
-  OPTIONAL {
-    ?type rdfs:subClassOf ?superclass .
+    {
+      { BIND( skos:Concept as ?type ) }
+      UNION
+      { BIND( skos:Collection as ?type ) }
+      UNION
+      { BIND( isothes:ConceptGroup as ?type ) }
+      UNION
+      { BIND( isothes:ThesaurusArray as ?type ) }
+      UNION
+      { ?type rdfs:subClassOf/rdfs:subClassOf* skos:Concept . }
+      UNION
+      { ?type rdfs:subClassOf/rdfs:subClassOf* skos:Collection . }
+    }
+    OPTIONAL {
+      ?type rdfs:label ?label .
+      FILTER(langMatches(lang(?label), '$lang'))
+    }
+    OPTIONAL {
+      ?type rdfs:subClassOf ?superclass .
+    }
   }
 }
 EOQ;
@@ -1634,11 +1636,13 @@ EOQ;
      */
     private function generateSubPropertyOfQuery($uri)
     {
-        $fcl = $this->generateFromClause();
+        $gcl = $this->graphClause;
         $query = <<<EOQ
-SELECT ?superProperty $fcl
+SELECT ?superProperty
 WHERE {
-  <$uri> rdfs:subPropertyOf ?superProperty
+  $gcl {
+    <$uri> rdfs:subPropertyOf ?superProperty
+  }
 }
 EOQ;
         return $query;
