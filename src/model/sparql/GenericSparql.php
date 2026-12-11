@@ -595,33 +595,32 @@ EOQ;
         $query = <<<EOQ
 SELECT DISTINCT ?type ?label ?superclass
 WHERE {
-  $gcl {
-    {
-      SELECT DISTINCT ?type WHERE {
+  {
+    SELECT DISTINCT ?type WHERE {
+      $gcl {
         ?s a ?type .
         ?s skos:prefLabel ?prefLabel .
       }
     }
-    {
-      { BIND( skos:Concept as ?type ) }
-      UNION
-      { BIND( skos:Collection as ?type ) }
-      UNION
-      { BIND( isothes:ConceptGroup as ?type ) }
-      UNION
-      { BIND( isothes:ThesaurusArray as ?type ) }
-      UNION
-      { ?type rdfs:subClassOf/rdfs:subClassOf* skos:Concept . }
-      UNION
-      { ?type rdfs:subClassOf/rdfs:subClassOf* skos:Collection . }
-    }
-    OPTIONAL {
-      ?type rdfs:label ?label .
-      FILTER(langMatches(lang(?label), '$lang'))
-    }
-    OPTIONAL {
-      ?type rdfs:subClassOf ?superclass .
-    }
+  }
+  {
+    { BIND( skos:Concept as ?type ) }
+    UNION
+    { BIND( skos:Collection as ?type ) }
+    UNION
+    { BIND( isothes:ConceptGroup as ?type ) }
+    UNION
+    { BIND( isothes:ThesaurusArray as ?type ) }
+    UNION
+    { GRAPH ?g { ?type rdfs:subClassOf/rdfs:subClassOf* skos:Concept . } }
+    UNION
+    { GRAPH ?g { ?type rdfs:subClassOf/rdfs:subClassOf* skos:Collection . } }
+  }
+  OPTIONAL {
+    GRAPH ?gl { ?type rdfs:label ?label . FILTER(langMatches(lang(?label), '$lang')) }
+  }
+  OPTIONAL {
+    GRAPH ?gs { ?type rdfs:subClassOf ?superclass . }
   }
 }
 EOQ;
