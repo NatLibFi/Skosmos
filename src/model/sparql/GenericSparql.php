@@ -591,14 +591,16 @@ EOQ;
      */
     private function generateQueryTypesQuery($lang)
     {
-        $fcl = $this->generateFromClause();
+        $gcl = $this->graphClause;
         $query = <<<EOQ
-SELECT DISTINCT ?type ?label ?superclass $fcl
+SELECT DISTINCT ?type ?label ?superclass
 WHERE {
   {
     SELECT DISTINCT ?type WHERE {
-      ?s a ?type .
-      ?s skos:prefLabel ?prefLabel .
+      $gcl {
+        ?s a ?type .
+        ?s skos:prefLabel ?prefLabel .
+      }
     }
   }
   {
@@ -613,13 +615,29 @@ WHERE {
     { ?type rdfs:subClassOf/rdfs:subClassOf* skos:Concept . }
     UNION
     { ?type rdfs:subClassOf/rdfs:subClassOf* skos:Collection . }
+    UNION
+    { GRAPH ?g { ?type rdfs:subClassOf/rdfs:subClassOf* skos:Concept . } }
+    UNION
+    { GRAPH ?g { ?type rdfs:subClassOf/rdfs:subClassOf* skos:Collection . } }
   }
   OPTIONAL {
-    ?type rdfs:label ?label .
-    FILTER(langMatches(lang(?label), '$lang'))
+    {
+      ?type rdfs:label ?label .
+      FILTER(langMatches(lang(?label), '$lang'))
+    }
+    UNION
+    {
+      GRAPH ?gl { ?type rdfs:label ?label . FILTER(langMatches(lang(?label), '$lang')) }
+    }
   }
   OPTIONAL {
-    ?type rdfs:subClassOf ?superclass .
+    {
+      ?type rdfs:subClassOf ?superclass .
+    }
+    UNION
+    {
+      GRAPH ?gs { ?type rdfs:subClassOf ?superclass . }
+    }
   }
 }
 EOQ;
@@ -635,16 +653,20 @@ EOQ;
     {
         $ret = array();
         foreach ($result as $row) {
-            $type = array();
+            // the same type may appear in multiple rows (one per graph) with
+            // metadata (label, superclass) present only in some of the rows,
+            // so merge instead of replacing previously collected metadata
+            $uri = $row->type->getURI();
+            if (!isset($ret[$uri])) {
+                $ret[$uri] = array();
+            }
             if (isset($row->label)) {
-                $type['label'] = $row->label->getValue();
+                $ret[$uri]['label'] = $row->label->getValue();
             }
 
             if (isset($row->superclass)) {
-                $type['superclass'] = $row->superclass->getUri();
+                $ret[$uri]['superclass'] = $row->superclass->getUri();
             }
-
-            $ret[$row->type->getURI()] = $type;
         }
         return $ret;
     }
@@ -1521,27 +1543,29 @@ EOQ;
      */
     private function generateLabelQuery($uri, $lang)
     {
-        $fcl = $this->generateFromClause();
+        $gcl = $this->graphClause;
         $labelcondLabel = ($lang) ? "FILTER( langMatches(lang(?label), '$lang') )" : "";
         $query = <<<EOQ
-SELECT ?label $fcl
+SELECT ?label
 WHERE {
-  <$uri> a ?type .
-  OPTIONAL {
-    <$uri> skos:prefLabel ?label .
-    $labelcondLabel
-  }
-  OPTIONAL {
-    <$uri> rdfs:label ?label .
-    $labelcondLabel
-  }
-  OPTIONAL {
-    <$uri> dc:title ?label .
-    $labelcondLabel
-  }
-  OPTIONAL {
-    <$uri> dc11:title ?label .
-    $labelcondLabel
+  $gcl {
+    <$uri> a ?type .
+    OPTIONAL {
+      <$uri> skos:prefLabel ?label .
+      $labelcondLabel
+    }
+    OPTIONAL {
+      <$uri> rdfs:label ?label .
+      $labelcondLabel
+    }
+    OPTIONAL {
+      <$uri> dc:title ?label .
+      $labelcondLabel
+    }
+    OPTIONAL {
+      <$uri> dc11:title ?label .
+      $labelcondLabel
+    }
   }
 }
 EOQ;
@@ -1556,17 +1580,19 @@ EOQ;
      */
     private function generateAllLabelsQuery($uri, $lang)
     {
-        $fcl = $this->generateFromClause();
+        $gcl = $this->graphClause;
         $labelcondLabel = ($lang) ? "FILTER( langMatches(lang(?val), '$lang') )" : "";
         $query = <<<EOQ
-SELECT DISTINCT ?prop ?val $fcl
+SELECT DISTINCT ?prop ?val
 WHERE {
-  <$uri> a ?type .
-  OPTIONAL {
-      <$uri> ?prop ?val .
-      $labelcondLabel
+  $gcl {
+    <$uri> a ?type .
+    OPTIONAL {
+        <$uri> ?prop ?val .
+        $labelcondLabel
+    }
+    VALUES ?prop { skos:prefLabel skos:altLabel skos:hiddenLabel }
   }
-  VALUES ?prop { skos:prefLabel skos:altLabel skos:hiddenLabel }
 }
 EOQ;
         return $query;
@@ -1583,20 +1609,28 @@ EOQ;
         $query = $this->generateLabelQuery($uri, $lang);
         $result = $this->query($query);
         $ret = array();
+        $found = false;
         foreach ($result as $row) {
+            // the same resource may appear in multiple graphs, with a
+            // matching label only in some of them - skip the unbound rows
+            // and preserve the resource's existence
             if (!isset($row->label)) {
-                // existing concept but no labels
-                return array();
+                $found = true;
+                continue;
             }
+            $found = true;
             $ret[$row->label->getLang()] = $row->label;
+        }
+        if (!$found) {
+            return null;
         }
 
         if (sizeof($ret) > 0) {
             // existing concept, with label(s)
             return $ret;
         } else {
-            // nonexistent concept
-            return null;
+            // existing concept but no labels
+            return array();
         }
     }
 
@@ -1634,11 +1668,13 @@ EOQ;
      */
     private function generateSubPropertyOfQuery($uri)
     {
-        $fcl = $this->generateFromClause();
+        $gcl = $this->graphClause;
         $query = <<<EOQ
-SELECT ?superProperty $fcl
+SELECT ?superProperty
 WHERE {
-  <$uri> rdfs:subPropertyOf ?superProperty
+  $gcl {
+    <$uri> rdfs:subPropertyOf ?superProperty
+  }
 }
 EOQ;
         return $query;
