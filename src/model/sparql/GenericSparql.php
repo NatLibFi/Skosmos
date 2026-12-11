@@ -636,16 +636,20 @@ EOQ;
     {
         $ret = array();
         foreach ($result as $row) {
-            $type = array();
+            // the same type may appear in multiple rows (one per graph) with
+            // metadata (label, superclass) present only in some of the rows,
+            // so merge instead of replacing previously collected metadata
+            $uri = $row->type->getURI();
+            if (!isset($ret[$uri])) {
+                $ret[$uri] = array();
+            }
             if (isset($row->label)) {
-                $type['label'] = $row->label->getValue();
+                $ret[$uri]['label'] = $row->label->getValue();
             }
 
             if (isset($row->superclass)) {
-                $type['superclass'] = $row->superclass->getUri();
+                $ret[$uri]['superclass'] = $row->superclass->getUri();
             }
-
-            $ret[$row->type->getURI()] = $type;
         }
         return $ret;
     }
@@ -1588,20 +1592,28 @@ EOQ;
         $query = $this->generateLabelQuery($uri, $lang);
         $result = $this->query($query);
         $ret = array();
+        $found = false;
         foreach ($result as $row) {
+            // the same resource may appear in multiple graphs, with a
+            // matching label only in some of them - skip the unbound rows
+            // and preserve the resource's existence
             if (!isset($row->label)) {
-                // existing concept but no labels
-                return array();
+                $found = true;
+                continue;
             }
+            $found = true;
             $ret[$row->label->getLang()] = $row->label;
+        }
+        if (!$found) {
+            return null;
         }
 
         if (sizeof($ret) > 0) {
             // existing concept, with label(s)
             return $ret;
         } else {
-            // nonexistent concept
-            return null;
+            // existing concept but no labels
+            return array();
         }
     }
 
