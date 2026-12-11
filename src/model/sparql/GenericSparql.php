@@ -1523,27 +1523,29 @@ EOQ;
      */
     private function generateLabelQuery($uri, $lang)
     {
-        $fcl = $this->generateFromClause();
+        $gcl = $this->graphClause;
         $labelcondLabel = ($lang) ? "FILTER( langMatches(lang(?label), '$lang') )" : "";
         $query = <<<EOQ
-SELECT ?label $fcl
+SELECT ?label
 WHERE {
-  <$uri> a ?type .
-  OPTIONAL {
-    <$uri> skos:prefLabel ?label .
-    $labelcondLabel
-  }
-  OPTIONAL {
-    <$uri> rdfs:label ?label .
-    $labelcondLabel
-  }
-  OPTIONAL {
-    <$uri> dc:title ?label .
-    $labelcondLabel
-  }
-  OPTIONAL {
-    <$uri> dc11:title ?label .
-    $labelcondLabel
+  $gcl {
+    <$uri> a ?type .
+    OPTIONAL {
+      <$uri> skos:prefLabel ?label .
+      $labelcondLabel
+    }
+    OPTIONAL {
+      <$uri> rdfs:label ?label .
+      $labelcondLabel
+    }
+    OPTIONAL {
+      <$uri> dc:title ?label .
+      $labelcondLabel
+    }
+    OPTIONAL {
+      <$uri> dc11:title ?label .
+      $labelcondLabel
+    }
   }
 }
 EOQ;
@@ -1558,17 +1560,19 @@ EOQ;
      */
     private function generateAllLabelsQuery($uri, $lang)
     {
-        $fcl = $this->generateFromClause();
+        $gcl = $this->graphClause;
         $labelcondLabel = ($lang) ? "FILTER( langMatches(lang(?val), '$lang') )" : "";
         $query = <<<EOQ
-SELECT DISTINCT ?prop ?val $fcl
+SELECT DISTINCT ?prop ?val
 WHERE {
-  <$uri> a ?type .
-  OPTIONAL {
-      <$uri> ?prop ?val .
-      $labelcondLabel
+  $gcl {
+    <$uri> a ?type .
+    OPTIONAL {
+        <$uri> ?prop ?val .
+        $labelcondLabel
+    }
+    VALUES ?prop { skos:prefLabel skos:altLabel skos:hiddenLabel }
   }
-  VALUES ?prop { skos:prefLabel skos:altLabel skos:hiddenLabel }
 }
 EOQ;
         return $query;
