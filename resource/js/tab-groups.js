@@ -71,6 +71,8 @@ function startGroupsApp () {
                     uriMap.get(group.uri).childGroups.push(child)
                   }
                 }
+                // Sort child groups
+                uriMap.get(group.uri).childGroups.sort((a, b) => this.compareConcepts(a, b))
               }
 
               // Add top level groups to result list
@@ -78,6 +80,9 @@ function startGroupsApp () {
                 result.push(uriMap.get(group.uri))
               }
             }
+
+            // Sort top level groups
+            result.sort((a, b) => this.compareConcepts(a, b))
 
             return { result, uriMap }
           })
@@ -97,12 +102,13 @@ function startGroupsApp () {
                     return data.json()
                   })
                   .then(data => {
-                    // Filter out existing groups from members list and add the correct properties
+                    // Filter out existing groups from members list, add the correct properties and sort the list
                     const members = data.members
                       .filter(m => !uriMap.has(m.uri))
                       .map(m => {
                         return { ...m, childGroups: [], isOpen: false, isGroup: false }
                       })
+                      .sort((a, b) => this.compareConcepts(a, b))
 
                     // Set isOpen to true for the selected group and its parents and add child members to selected group
                     this.setIsOpenAndAddMembers(result, this.selectedGroup, members)
@@ -175,7 +181,7 @@ function startGroupsApp () {
               return data.json()
             })
             .then(data => {
-              for (const m of data.members) {
+              for (const m of data.members.sort((a, b) => this.compareConcepts(a, b))) {
                 group.childGroups.push({ ...m, childGroups: [], isOpen: false, isGroup: false })
               }
               this.addIndicesToGroups()
@@ -184,6 +190,35 @@ function startGroupsApp () {
         } else if (group.childGroups.length > 0) {
           // If the group already has children loaded, update indices in groups
           this.addIndicesToGroups()
+        }
+      },
+      compareConcepts (a, b) {
+        let strA, strB
+
+        if (window.SKOSMOS.sortByNotation) {
+          if (a.notation && b.notation) {
+            // Set strings as notation if both have notation codes
+            strA = a.notation
+            strB = b.notation
+          } else if (a.notation && !b.notation) {
+            // Sort a before b if b has no notation
+            return -1
+          } else if (!a.notation && b.notation) {
+            // Sort b before a if a has no notation
+            return 1
+          }
+        }
+
+        // Set strings to label/prefLabel if sorting should not be based on notation or if neither concept has notations
+        strA = strA || a.label || a.prefLabel || a.title || ''
+        strB = strB || b.label || b.prefLabel || b.title || ''
+
+        const result = this.$collator.compare(strA, strB)
+        if (result !== 0) {
+          return result
+        } else {
+          // fall back to non-numeric sort to ensure a consistent order
+          return this.$fallbackCollator.compare(strA, strB)
         }
       },
       addIndicesToGroups () {
@@ -468,9 +503,44 @@ function startGroupsApp () {
     `
   })
 
-  if (document.getElementById('tab-groups')) {
-    tabGroupsApp.mount('#tab-groups')
-  }
+  // initialize the collators needed by the app
+  tabGroupsApp.config.globalProperties.$collator = new Intl.Collator(
+    window.SKOSMOS.content_lang || window.SKOSMOS.lang,
+    {
+      sensitivity: 'variant',
+      numeric: window.SKOSMOS.sortByNotation === 'natural'
+    }
+  )
+  tabGroupsApp.config.globalProperties.$fallbackCollator = new Intl.Collator(
+    window.SKOSMOS.content_lang || window.SKOSMOS.lang,
+    {
+      sensitivity: 'variant',
+      numeric: false
+    }
+  )
+
+  tabGroupsApp.mount('#tab-groups')
 }
 
-onTranslationReady(startGroupsApp)
+async function initializeGroupsApp () {
+  try {
+    // concept labels are sorted in the content language, so request
+    // readiness for the content locale
+    await window.getIntlCollatorReady(window.SKOSMOS.content_lang || window.SKOSMOS.lang)
+  } catch (e) {
+    console.error('Intl.Collator polyfill failed to load, continuing with native collator:', e)
+  }
+
+  startGroupsApp()
+}
+
+onTranslationReady(function () {
+  if (document.getElementById('tab-groups')) {
+    if (typeof window.getIntlCollatorReady === 'function') {
+      initializeGroupsApp()
+    } else {
+      // wait for the polyfill promise to be initialized
+      document.addEventListener('intlCollatorPromiseReady', initializeGroupsApp)
+    }
+  }
+})
