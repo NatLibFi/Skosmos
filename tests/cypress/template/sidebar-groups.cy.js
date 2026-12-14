@@ -82,6 +82,16 @@ describe('Groups tab', () => {
     cy.get('.concept-label a span').eq(0).invoke('text').should('contain', 'Gå till begreppssidan')
   })
   it('Sorts groups based on labels', () => {
+    // Force unsorted child groups to exercise frontend sorting
+    cy.intercept('GET', '**/rest/v1/groupsort/groups/*', req => {
+      req.continue(res => {
+        for (const group of res.body.groups) {
+          if (group.childGroups) {
+            group.childGroups.sort().reverse()
+          }
+        }
+      })
+    })
     // Go to the groups sort test vocab home page
     cy.visit('/groupsort/en/')
     // Wait for the group tree to load
