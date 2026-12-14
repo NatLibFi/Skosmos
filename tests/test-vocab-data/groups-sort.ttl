@@ -1,0 +1,19 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix gs: <http://www.skosmos.skos/groups-sort/> .
+
+gs:a a skos:Collection ;
+    skos:prefLabel "1.01 A"@en ;
+    skos:member gs:b,
+        gs:c,
+        gs:d .
+
+gs:b a skos:Collection ;
+    skos:prefLabel "1.01.01 B"@en .
+
+gs:c a skos:Collection ;
+    skos:prefLabel "1.01.02 C"@en .
+
+gs:d a skos:Collection ;
+    skos:prefLabel "1.01.03 D"@en .
