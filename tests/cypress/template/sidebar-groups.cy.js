@@ -81,6 +81,33 @@ describe('Groups tab', () => {
     // Check that concepts have correct Aria labels
     cy.get('.concept-label a span').eq(0).invoke('text').should('contain', 'Gå till begreppssidan')
   })
+  it('Sorts groups based on labels', () => {
+    // Force unsorted child groups to exercise frontend sorting
+    cy.intercept('GET', '**/rest/v1/groupsort/groups/*', req => {
+      req.continue(res => {
+        for (const group of res.body.groups) {
+          if (group.childGroups) {
+            group.childGroups.sort().reverse()
+          }
+        }
+      })
+    })
+    // Go to the groups sort test vocab home page
+    cy.visit('/groupsort/en/')
+    // Wait for the group tree to load
+    cy.get('#groups-list .list-group-item')
+    // Group A should be the only top level group
+    cy.get('#groups-list > ul > li').should('have.length', 1).find('.concept-label').invoke('text').should('contain', '1.01 A')
+    // Expand group A
+    cy.get('#groups-list li button').first().click({force: true})
+    // Subgroups B-D of group A should be sorted by label
+    cy.get('#groups-list li ul').first().children()
+      .find('.concept-label').eq(0).invoke('text').should('contain', '1.01.01 B')
+    cy.get('#groups-list li ul').first().children()
+      .find('.concept-label').eq(1).invoke('text').should('contain', '1.01.02 C')
+    cy.get('#groups-list li ul').first().children()
+      .find('.concept-label').eq(2).invoke('text').should('contain', '1.01.03 D')
+  })
   it('Keyboard navigation', () => {
     // Go to test vocab home page
     cy.visit('/groups/en/')
