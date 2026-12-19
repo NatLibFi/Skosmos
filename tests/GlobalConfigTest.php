@@ -116,7 +116,7 @@ class GlobalConfigTest extends PHPUnit\Framework\TestCase
 
     public function testGetLanguages()
     {
-        $this->assertEquals(array('en' => 'en-GB', 'fi' => 'fi-FI', 'fr' => 'fr-FR', 'sv' => 'sv-SE'), $this->config->getLanguages());
+        $this->assertEquals(array('en' => 'en-GB', 'fi' => 'fi-FI', 'sv' => 'sv-SE', 'ar' => 'ar-EG', 'fr' => 'fr-FR'), $this->config->getLanguages());
     }
 
     public function testGetSearchResultsSize()

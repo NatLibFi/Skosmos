@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html dir="ltr" lang="{{ request.lang }}" prefix="og: https://ogp.me/ns#">
+<html dir="{{ request.textDirection }}" lang="{{ request.lang }}" prefix="og: https://ogp.me/ns#">
 <head>
 <base href="{{ BaseHref }}">
 <link rel="shortcut icon" href="favicon.ico">
@@ -21,7 +21,7 @@
 {% endif %}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{ GlobalConfig.serviceName }}">
-<link href="node_modules/bootstrap/dist/css/bootstrap.min.css" media="screen, print" rel="stylesheet" type="text/css">
+<link href="node_modules/bootstrap/dist/css/{% if request.textDirection == 'rtl' %}bootstrap.rtl.min.css{% else %}bootstrap.min.css{% endif %}" media="screen, print" rel="stylesheet" type="text/css">
 <link href="resource/css/fonts.css" media="screen, print" rel="stylesheet" type="text/css">
 <link href="resource/css/skosmos.css" media="screen, print" rel="stylesheet" type="text/css">
 <link href="node_modules/@fortawesome/fontawesome-free/css/fontawesome.min.css" rel="stylesheet">
