@@ -35,4 +35,17 @@ describe('Error page', () => {
     // check that the page contains 404 error code
     cy.get('.alert span').invoke('text').should('contain', '404 Error')
   })
+  it('Legacy index, groups, changes and new pages return 404 instead of a fatal error', () => {
+    const legacyPages = [
+      '/yso/en/index/',
+      '/yso/en/index/A',
+      '/yso/en/groups',
+      '/yso/en/changes',
+      '/yso/en/new'
+    ]
+    legacyPages.forEach((url) => {
+      // check that these removed Skosmos 2 pages return 404 instead of a 500 fatal error
+      cy.request({url: url, failOnStatusCode: false}).its('status').should('equal', 404)
+    })
+  })
 })
