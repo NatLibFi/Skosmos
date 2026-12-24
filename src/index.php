@@ -79,13 +79,6 @@ if (sizeof($parts) <= 2) {
                     $controller->invokeFeedbackForm($request);
                 } elseif ($request->getPage() == 'search') {
                     $controller->invokeVocabularySearch($request);
-                } elseif ($request->getPage() == 'index') {
-                    if ((sizeof($parts) == 5) && $parts[4] !== '') {
-                        // letter given
-                        $request->setLetter($parts[4]);
-                    }
-
-                    $controller->invokeAlphabeticalIndex($request);
                 } elseif ($request->getPage() == 'page') {
                     ($request->getQueryParam('uri')) ? $request->setUri($request->getQueryParam('uri')) : $request->setUri($parts[4]);
                     if ($request->getUri() === null || $request->getUri() === '') {
@@ -94,12 +87,6 @@ if (sizeof($parts) <= 2) {
                         $controller->invokeVocabularyConcept($request);
                     }
 
-                } elseif ($request->getPage() == 'groups') {
-                    $controller->invokeGroupIndex($request);
-                } elseif ($request->getPage() == 'changes') {
-                    $controller->invokeChangeList($request, 'dc:modified');
-                } elseif ($request->getPage() == 'new') {
-                    $controller->invokeChangeList($request);
                 } else {
                     $controller->invokeGenericErrorPage($request);
                 }
