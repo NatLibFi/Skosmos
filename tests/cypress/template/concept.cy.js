@@ -180,7 +180,7 @@ describe('Concept page', () => {
     // Check that the foreign prefLabels section label and tooltip are overridden
     cy.get('.prop-foreignlabels .property-label h3').invoke('text').should('equal', 'Foreign terms')
     cy.get('.prop-foreignlabels .property-label h3').invoke('attr', 'data-title').should('equal', 'Terms of this concept in other languages.')
-    cy.get('.prop-foreignlabels .property-label h3').should('have.attr', 'aria-label', 'Foreign terms Terms of this concept in other languages.')
+    cy.get('#prop-desc-foreignlabels').invoke('text').should('equal', 'Terms of this concept in other languages.')
     // Check that prefLabel property label is overridden correctly
     cy.get('#concept-property-label').invoke('text').should('include', 'Caption')
     // Check that notation property label is overridden correctly
@@ -208,14 +208,26 @@ describe('Concept page', () => {
     // the tooltip should now be visible
     cy.get('#concept-label .tooltip-html-content').should('be.visible')
   })
-  it('exposes each property tooltip once to assistive technology', () => {
+  it('contains aria-describedby information for property label', () => {
     cy.visit('/groups/en/page/fish') // go to "Fish" ConceptGroup page
 
-    cy.get('.prop-rdf_type .property-label h3')
-      .should('have.attr', 'tabindex', '0')
-      .should('have.attr', 'aria-label', 'Type Type of entity')
-      .should('not.have.attr', 'aria-describedby')
-    cy.get('.prop-rdf_type .property-label .visually-hidden').should('not.exist')
+    cy.get('.prop-rdf_type .property-label h3').then($el => {
+      expect($el).to.have.attr('tabindex', '0')
+      expect($el).not.to.have.attr('aria-label')
+      expect($el).to.have.attr('aria-describedby', 'prop-desc-rdf_type')
+      expect($el).to.have.attr('data-title', 'Type of entity')
+    })
+    cy.get('#prop-desc-rdf_type').should('have.text', 'Type of entity').and('have.attr', 'aria-hidden', 'true')
+  })
+  it('shows the property tooltip on focus without adding it to the heading name', () => {
+    cy.visit('/groups/en/page/fish')
+    cy.get('.prop-rdf_type .property-label h3').focus().should($heading => {
+      const heading = $heading[0]
+      const tooltip = heading.ownerDocument.defaultView.getComputedStyle(heading, '::after')
+      expect(tooltip.opacity).to.equal('1')
+      expect(tooltip.content).to.include('Type of entity')
+      expect(tooltip.content).to.match(/\/\s*""$/)
+    })
   })
   it('contains concept type (skos:Collection and iso-thes)', () => {
     cy.visit('/groups/en/page/fish') // go to "Fish" ConceptGroup page
@@ -428,11 +440,13 @@ describe('Concept page', () => {
   it('contains aria-describedby information for terms in other languages', () => {
     cy.visit('/yso/en/page/p21685') // go to "music research" concept page
 
-    // check the linking from property name to aria description
     cy.get('.prop-foreignlabels .property-label h3').then($el => {
-      const id = $el.attr('aria-describedby')
-      cy.get(`#${id}`).should('contain', 'Terms for the concept in other languages.')
+      expect($el).to.have.attr('tabindex', '0')
+      expect($el).not.to.have.attr('aria-label')
+      expect($el).to.have.attr('aria-describedby', 'prop-desc-foreignlabels')
+      expect($el).to.have.attr('data-title', 'Terms for the concept in other languages.')
     })
+    cy.get('#prop-desc-foreignlabels').should('have.text', 'Terms for the concept in other languages.').and('have.attr', 'aria-hidden', 'true')
   })
   it('contains SKOS XL information for terms in other languages', () => {
     cy.visit('/yso/en/page/p4625') // go to "Bronze Age" concept page
