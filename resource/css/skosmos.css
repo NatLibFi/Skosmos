@@ -1633,6 +1633,11 @@ h2#vocab-heading {
   text-transform: none;
 }
 
+/* The heading already exposes the tooltip through aria-describedby. */
+.property-label h3.tooltip-inline[aria-describedby^="prop-desc-"]::after {
+  content: attr(data-title) / "";
+}
+
 .tooltip-inline:focus-visible {
   z-index: 9002 !important;
 }
